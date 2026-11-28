@@ -45,6 +45,14 @@ public class InventarioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("data", mov));
     }
 
+    // GET /api/inventario/{id}/movimientos
+    @GetMapping("/{id}/movimientos")
+    public ResponseEntity<?> movimientosPorMedicamento(@PathVariable Long id,
+            @PageableDefault(size = 10) Pageable pageable) {
+        Page<MovimientoStock> page = inventarioService.movimientosPorMedicamento(id, pageable);
+        return ResponseEntity.ok(Map.of("data", page));
+    }
+
     // GET /api/inventario/historial
     @GetMapping("/historial")
     public ResponseEntity<?> historial(@PageableDefault(size = 20) Pageable pageable) {

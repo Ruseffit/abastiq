@@ -72,6 +72,10 @@ public class InventarioService {
     }
 
     // ─── Historial de movimientos ─────────────────────────────────────────────
+    public Page<MovimientoStock> movimientosPorMedicamento(Long idMedicamento, Pageable pageable) {
+        return movimientoRepo.findByMedicamentoIdOrderByFechaMovimientoDesc(idMedicamento, pageable);
+    }
+
     public Page<MovimientoStock> historial(Pageable pageable) {
         return movimientoRepo.findAllByOrderByFechaMovimientoDesc(pageable);
     }
