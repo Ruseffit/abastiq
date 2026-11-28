@@ -1,0 +1,40 @@
+# ─── Server ─────────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+
+# ─── Application ────────────────────────────────────────────────────────────────
+spring:
+  application:
+    name: abastiq-backend
+
+  # ─── DataSource ───────────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://localhost:5432/abastiq_db
+    username: abastiq_user
+    password: AbastiqDB2026!
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      pool-name: AbastiqHikariPool
+
+  # ─── JPA / Hibernate ──────────────────────────────────────────────────────────
+  jpa:
+    hibernate:
+      ddl-auto: validate          # Tables already exist — validate only, never alter
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+# ─── JWT ────────────────────────────────────────────────────────────────────────
+jwt:
+  secret: 4b6f4a7a2f5a4b6f4a7a2f5a4b6f4a7a2f5a4b6f4a7a2f5a4b6f4a7a2f5a4b  # min 256-bit — change in production
+  expiration: 86400000            # 24 hours in milliseconds
+
+# ─── Logging ────────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.abastiq: DEBUG
+    org.springframework.security: INFO
