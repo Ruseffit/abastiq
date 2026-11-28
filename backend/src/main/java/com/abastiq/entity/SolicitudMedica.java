@@ -27,7 +27,7 @@ public class SolicitudMedica {
     @JoinColumn(name = "id_farmaceutico")
     private Usuario farmaceutico;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_medicamento", nullable = false)
     private Medicamento medicamento;
 
@@ -44,7 +44,7 @@ public class SolicitudMedica {
     private String diagnostico;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "estado_solicitud")
+    @Column(nullable = false, columnDefinition = "estado_solicitud_medica")
     private EstadoSolicitud estado;
 
     @Column(length = 500)
@@ -63,6 +63,6 @@ public class SolicitudMedica {
     }
 
     public enum EstadoSolicitud {
-        pendiente, aprobada, rechazada, dispensada, cancelada
+        pendiente, aprobada, rechazada, dispensada, cancelada, entregada
     }
 }

@@ -22,7 +22,7 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
   if (typeof window !== 'undefined') {
     sessionStorage.setItem('abastiq_at', data.data.accessToken);
     document.cookie = `accessToken=${data.data.accessToken}; path=/; max-age=86400; SameSite=Strict`;
-    if (data.data.usuario) sessionStorage.setItem('abastiq_user', JSON.stringify(data.data.usuario));
+    const userObj = data.data.user ?? data.data.usuario; if (userObj) sessionStorage.setItem('abastiq_user', JSON.stringify(userObj));
   }
 
   return data.data;

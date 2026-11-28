@@ -56,9 +56,9 @@ public class SecurityConfig {
                 // Crear pedido: farmaceutico and admin
                 .requestMatchers(HttpMethod.POST, "/api/pedidos")
                     .hasAnyRole("farmaceutico", "admin")
-                // Solicitudes: medico and admin
-                .requestMatchers("/api/solicitudes/**")
-                    .hasAnyRole("medico", "admin")
+                // Solicitudes: medico, farmaceutico and admin
+                .requestMatchers("/api/solicitudes", "/api/solicitudes/**")
+                    .hasAnyRole("medico", "farmaceutico", "admin")
 
                 // ── Catch-all: any authenticated user ───────────────────────
                 .requestMatchers("/api/**").authenticated()

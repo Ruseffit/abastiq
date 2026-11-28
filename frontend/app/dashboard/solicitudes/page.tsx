@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
 import api from '@/lib/api';
 
-type EstadoSol = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'ENTREGADA';
+type EstadoSol = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA' | 'ENTREGADA' | 'DISPENSADA' | 'CANCELADA';
 type Urgencia  = 'NORMAL' | 'URGENTE' | 'CRITICA';
 
 interface Solicitud {
@@ -18,44 +18,67 @@ const MOCK: Solicitud[] = [
   { id: 1, medicamento: 'Paracetamol 500mg', cantidad: 20,  urgencia: 'NORMAL',  fechaSolicitud: '2023-10-27', estado: 'APROBADA',  observacionesFarmaceutico: 'Dispensado en Farmacia Central' },
   { id: 2, medicamento: 'Amoxicilina 1g',    cantidad: 10,  urgencia: 'URGENTE', fechaSolicitud: '2023-10-27', estado: 'PENDIENTE'  },
   { id: 3, medicamento: 'Insulina Glargina', cantidad: 5,   urgencia: 'CRITICA', fechaSolicitud: '2023-10-26', estado: 'RECHAZADA', observacionesFarmaceutico: 'Sin stock. Se solicitó pedido urgente.' },
-  { id: 4, medicamento: 'Ibuprofeno 600mg',  cantidad: 30,  urgencia: 'NORMAL',  fechaSolicitud: '2023-10-25', estado: 'ENTREGADA'  },
+  { id: 4, medicamento: 'Ibuprofeno 600mg',  cantidad: 30,  urgencia: 'NORMAL',  fechaSolicitud: '2023-10-25', estado: 'APROBADA'  },
 ];
 
 const estadoBadge = (e: EstadoSol) => {
-  const map: Record<EstadoSol, ['success'|'warning'|'danger'|'neutral'|'info', string]> = {
-    PENDIENTE: ['warning', 'Pendiente'], APROBADA: ['success', 'Aprobada'],
-    RECHAZADA: ['danger', 'Rechazada'], ENTREGADA: ['neutral', 'Entregada'],
+  const map: Record<string, ['success'|'warning'|'danger'|'neutral'|'info', string]> = {
+    PENDIENTE:  ['warning', 'Pendiente'],
+    APROBADA:   ['success', 'Aprobada'],
+    RECHAZADA:  ['danger',  'Rechazada'],
+    ENTREGADA:  ['neutral', 'Entregada'],
+    DISPENSADA: ['neutral', 'Dispensada'],
+    CANCELADA:  ['danger',  'Cancelada'],
   };
-  return <Badge variante={map[e][0]}>{map[e][1]}</Badge>;
+  const v = map[e] ?? ['neutral', e];
+  return <Badge variante={v[0]}>{v[1]}</Badge>;
 };
 
 const urgenciaBadge = (u: Urgencia) => {
-  const map: Record<Urgencia, ['info'|'warning'|'danger', string]> = {
+  const map: Record<string, ['info'|'warning'|'danger', string]> = {
     NORMAL: ['info', 'Normal'], URGENTE: ['warning', 'Urgente'], CRITICA: ['danger', 'Crítica'],
   };
-  return <Badge variante={map[u][0]}>{map[u][1]}</Badge>;
+  const v = map[u] ?? ['info', u];
+  return <Badge variante={v[0]}>{v[1]}</Badge>;
 };
 
+function mapSolicitud(s: any): Solicitud {
+  return {
+    id: s.id,
+    medicamento: s.medicamento?.nombreMedicamento ?? s.medicamento?.nombre ?? '—',
+    cantidad: s.cantidad,
+    urgencia: (s.urgencia ?? 'NORMAL').toUpperCase() as Urgencia,
+    fechaSolicitud: s.fechaSolicitud?.substring(0, 10) ?? '—',
+    estado: (s.estado ?? 'pendiente').toUpperCase() as EstadoSol,
+    observacionesFarmaceutico: s.observaciones,
+  };
+}
+
 export default function MisSolicitudesPage() {
-  const [data, setData]           = useState<Solicitud[]>(MOCK);
-  const [estadoFiltro, setEst]    = useState('');
-  const [urgenciaFiltro, setUrg]  = useState('');
-  const [loading, setLoading]     = useState(false);
+  const [data, setData]          = useState<Solicitud[]>(MOCK);
+  const [estadoFiltro, setEst]   = useState('');
+  const [urgenciaFiltro, setUrg] = useState('');
+  const [loading, setLoading]    = useState(false);
 
   useEffect(() => {
     setLoading(true);
-    api.get('/solicitudes-medicas', { params: { estado: estadoFiltro || undefined, urgencia: urgenciaFiltro || undefined } })
-      .then(r => setData(r.data.content ?? []))
-      .catch(() => setData(MOCK.filter(s =>
-        (!estadoFiltro    || s.estado   === estadoFiltro)   &&
-        (!urgenciaFiltro  || s.urgencia === urgenciaFiltro)
-      )))
+    api.get('/solicitudes', { params: { estado: estadoFiltro || undefined, urgencia: urgenciaFiltro || undefined } })
+      .then(r => {
+        const raw = r.data.data?.content ?? r.data.data ?? r.data.content ?? [];
+        setData(raw.map(mapSolicitud));
+      })
+      .catch(() => {
+        setData(MOCK.filter(s =>
+          (!estadoFiltro   || s.estado   === estadoFiltro) &&
+          (!urgenciaFiltro || s.urgencia === urgenciaFiltro)
+        ));
+      })
       .finally(() => setLoading(false));
   }, [estadoFiltro, urgenciaFiltro]);
 
-  const pendientes    = data.filter(s => s.estado === 'PENDIENTE').length;
-  const aprobadasHoy  = data.filter(s => s.estado === 'APROBADA').length;
-  const rechazadas    = data.filter(s => s.estado === 'RECHAZADA').length;
+  const pendientes   = data.filter(s => s.estado === 'PENDIENTE').length;
+  const aprobadasHoy = data.filter(s => s.estado === 'APROBADA').length;
+  const rechazadas   = data.filter(s => s.estado === 'RECHAZADA').length;
 
   return (
     <div style={{ padding: '32px', fontFamily: 'var(--font-sans)' }}>
@@ -68,12 +91,11 @@ export default function MisSolicitudesPage() {
         </Link>
       </div>
 
-      {/* Contadores */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
         {[
-          { label: 'Pendientes',       value: pendientes,   color: 'var(--color-warning)',  bg: 'var(--color-warning-bg)' },
-          { label: 'Aprobadas hoy',    value: aprobadasHoy, color: 'var(--color-success)',  bg: 'var(--color-success-bg)' },
-          { label: 'Rechazadas',       value: rechazadas,   color: 'var(--color-danger)',   bg: 'var(--color-danger-bg)'  },
+          { label: 'Pendientes',    value: pendientes,   color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' },
+          { label: 'Aprobadas hoy', value: aprobadasHoy, color: 'var(--color-success)', bg: 'var(--color-success-bg)' },
+          { label: 'Rechazadas',    value: rechazadas,   color: 'var(--color-danger)',  bg: 'var(--color-danger-bg)'  },
         ].map(c => (
           <div key={c.label} style={{ background: 'white', border: '0.5px solid var(--color-neutral-300)', borderRadius: '12px', padding: '16px 20px', display: 'flex', alignItems: 'center', gap: '16px' }}>
             <span style={{ width: '44px', height: '44px', background: c.bg, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: 700, color: c.color }}>
@@ -84,14 +106,14 @@ export default function MisSolicitudesPage() {
         ))}
       </div>
 
-      {/* Filtros */}
       <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
         <select value={estadoFiltro} onChange={e => setEst(e.target.value)} style={filterStyle}>
           <option value="">Todos los estados</option>
           <option value="PENDIENTE">Pendiente</option>
           <option value="APROBADA">Aprobada</option>
           <option value="RECHAZADA">Rechazada</option>
-          <option value="ENTREGADA">Entregada</option>
+          <option value="DISPENSADA">Dispensada</option>
+          <option value="CANCELADA">Cancelada</option>
         </select>
         <select value={urgenciaFiltro} onChange={e => setUrg(e.target.value)} style={filterStyle}>
           <option value="">Toda urgencia</option>
@@ -101,7 +123,6 @@ export default function MisSolicitudesPage() {
         </select>
       </div>
 
-      {/* Tabla */}
       <div style={{ background: 'white', border: '0.5px solid var(--color-neutral-300)', borderRadius: '12px', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>

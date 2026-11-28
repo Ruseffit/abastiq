@@ -28,10 +28,10 @@ public class SolicitudService {
     // ─── Listar (farmaceutico y admin ven todo; medico ve las suyas) ──────────
     public Page<SolicitudMedica> listar(Authentication auth, Pageable pageable) {
         if (tieneRol(auth, "admin", "farmaceutico")) {
-            return solicitudRepo.findAllByOrderByFechaSolicitudDesc(pageable);
+            return solicitudRepo.findAllWithMedicamentoOrderByFechaSolicitudDesc(pageable);
         }
         Usuario u = getUsuario(auth);
-        return solicitudRepo.findByMedicoIdOrderByFechaSolicitudDesc(u.getId(), pageable);
+        return solicitudRepo.findByMedicoIdWithMedicamentoOrderByFechaSolicitudDesc(u.getId(), pageable);
     }
 
     public SolicitudMedica obtener(Long id) {
