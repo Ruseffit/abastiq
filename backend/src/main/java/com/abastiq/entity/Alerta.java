@@ -28,7 +28,7 @@ public class Alerta {
     private String mensaje;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, columnDefinition = "nivel_alerta")
+    @Column(nullable = false, columnDefinition = "severidad_alerta")
     private NivelAlerta nivel;
 
     @Column(name = "atendida", nullable = false)
@@ -51,7 +51,7 @@ public class Alerta {
     }
 
     public enum TipoAlerta {
-        stock_minimo, vencimiento_proximo, pedido_pendiente, solicitud_urgente
+        stock_critico, vencimiento, pedido_retrasado, desabastecimiento
     }
 
     public enum NivelAlerta {
