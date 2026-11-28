@@ -45,8 +45,8 @@ export default function DetalleMedicamentoPage() {
 
   useEffect(() => {
     Promise.all([
-      api.get(`/medicamentos/${id}`),
-      api.get(`/medicamentos/${id}/movimientos`),
+      api.get(`/inventario/${id}`),
+      api.get(`/inventario/${id}/movimientos`),
     ])
       .then(([r1, r2]) => {
         setMed(r1.data.data ?? MOCK_MED);

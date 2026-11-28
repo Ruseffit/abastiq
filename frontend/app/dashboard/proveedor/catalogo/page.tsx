@@ -6,7 +6,7 @@ import api from '@/lib/api';
 
 interface Producto {
   id: number;
-  nombre: string;
+  nombreProducto: string;
   categoria?: string;
   codigoMedicamento?: string;
   precioUnitario: number;
@@ -30,8 +30,8 @@ export default function CatalogoProveedorPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/catalogo')
-      .then(r => setProductos(r.data.data?.content ?? []))
+    api.get('/catalogo/proveedor')
+      .then(r => setProductos(r.data.data ?? []))
       .catch(() => setProductos([]))
       .finally(() => setLoading(false));
   }, []);
@@ -80,7 +80,7 @@ export default function CatalogoProveedorPage() {
             <tbody>
               {productos.map(p => (
                 <tr key={p.id} style={{ borderTop: '0.5px solid var(--color-neutral-300)' }}>
-                  <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 500 }}>{p.nombre}</td>
+                  <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 500 }}>{p.nombreProducto}</td>
                   <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--color-neutral-600)' }}>{p.categoria ?? '-'}</td>
                   <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--color-neutral-600)' }}>{p.codigoMedicamento ?? '-'}</td>
                   <td style={{ padding: '12px 16px', fontSize: '14px' }}>S/ {p.precioUnitario.toFixed(2)}</td>

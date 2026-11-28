@@ -49,11 +49,11 @@ export default function InventarioPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get<PageData>('/medicamentos', {
+      const res = await api.get<PageData>('/inventario', {
         params: { page, size: 20, buscar, categoria, estado },
       });
-      setData(res.data.content);
-      setTotal(res.data.totalPages);
+      setData(res.data.data?.content ?? res.data.data ?? []);
+      setTotal(res.data.data?.totalPages ?? 1);
     } catch {
       setData(MOCK);
       setTotal(1);
